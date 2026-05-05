@@ -132,6 +132,11 @@
                 <button onclick={() => generateBracket(cat.id)} class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-xs">
                   Generar Bracket
                 </button>
+              {:else}
+                <a href="/api/export/pdf/bracket-visual?categoryId={cat.id}" target="_blank"
+                  class="bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1 rounded text-xs">🎯 PDF Bracket Visual</a>
+                <a href="/api/export/pdf/contest-sheet?categoryId={cat.id}" target="_blank"
+                  class="bg-purple-700 hover:bg-purple-600 text-white px-3 py-1 rounded text-xs">📋 Hojas combate</a>
               {/if}
             </div>
           </div>

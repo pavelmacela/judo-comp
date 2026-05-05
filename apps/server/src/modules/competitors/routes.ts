@@ -55,6 +55,60 @@ export const competitorRoutes: FastifyPluginAsync = async (fastify) => {
     return reply.status(201).send({ id, ...parsed.data });
   });
 
+  // List files available on the server (scans common folders)
+  fastify.get('/files/scan', async () => {
+    const fs = await import('fs/promises');
+    const path = await import('path');
+    const candidates = [
+      './data/imports',
+      'C:/EJU scoreboard2022',
+      'C:/ijf_scoreboard2019',
+      'C:/xampp/htdocs/ippon.org/data',
+    ];
+
+    const found: { path: string; name: string; size: number; modified: string }[] = [];
+    for (const dir of candidates) {
+      try {
+        const entries = await fs.readdir(dir);
+        for (const entry of entries) {
+          if (entry.match(/\.(txt|csv|xls|xlsx|tsv)$/i)) {
+            try {
+              const full = path.join(dir, entry);
+              const stat = await fs.stat(full);
+              if (stat.isFile() && stat.size < 5 * 1024 * 1024) {
+                found.push({
+                  path: full,
+                  name: entry,
+                  size: stat.size,
+                  modified: stat.mtime.toISOString(),
+                });
+              }
+            } catch {}
+          }
+        }
+      } catch {}
+    }
+    return { files: found };
+  });
+
+  // Read file content from server
+  fastify.post<{ Body: { filePath: string } }>('/files/read', async (request, reply) => {
+    const fs = await import('fs/promises');
+    const { filePath } = request.body as any;
+    // Security: only allow whitelisted directories
+    const allowed = ['./data/imports', 'C:/EJU scoreboard2022', 'C:/ijf_scoreboard2019', 'C:/xampp/htdocs/ippon.org/data'];
+    const normalized = filePath.replace(/\\/g, '/');
+    if (!allowed.some(a => normalized.startsWith(a))) {
+      return reply.status(403).send({ error: 'Path not allowed' });
+    }
+    try {
+      const content = await fs.readFile(filePath, 'utf-8');
+      return { content };
+    } catch (e: any) {
+      return reply.status(500).send({ error: e.message });
+    }
+  });
+
   fastify.post('/bulk', async (request, reply) => {
     const body = request.body as any[];
     if (!Array.isArray(body)) return reply.status(400).send({ error: 'Expected array' });

@@ -95,8 +95,12 @@
                   class="bg-cyan-700 hover:bg-cyan-600 text-white px-3 py-1 rounded text-xs">Pesaje PDF</a>
               </td>
               <td class="px-3 py-2 text-center">
-                <a href="/api/export/pdf/contest-sheet?categoryId={cat.id}" target="_blank"
-                  class="bg-purple-700 hover:bg-purple-600 text-white px-3 py-1 rounded text-xs">Hojas combate</a>
+                <div class="flex gap-1 justify-center">
+                  <a href="/api/export/pdf/bracket-visual?categoryId={cat.id}" target="_blank"
+                    class="bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1 rounded text-xs">🎯 Bracket Visual</a>
+                  <a href="/api/export/pdf/contest-sheet?categoryId={cat.id}" target="_blank"
+                    class="bg-purple-700 hover:bg-purple-600 text-white px-3 py-1 rounded text-xs">Hojas combate</a>
+                </div>
               </td>
             </tr>
           {/each}
